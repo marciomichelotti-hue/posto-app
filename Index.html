@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Posto - Sistema</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    input, button { padding: 10px; margin: 5px 0; width: 100%; }
+    .hidden { display: none; }
+    .suggestions { border: 1px solid #ccc; max-height: 100px; overflow-y: auto; }
+    .suggestion-item { padding: 5px; cursor: pointer; }
+    .suggestion-item:hover { background: #eee; }
+  </style>
+</head>
+<body>
+
+<h2>⛽ Sistema do Posto</h2>
+
+<!-- TELA PRINCIPAL -->
+<div id="telaPrincipal">
+
+  <input type="text" id="telefone" placeholder="Telefone" oninput="buscarSugestoes()" />
+  <div id="sugestoes" class="suggestions"></div>
+
+  <input type="text" id="nomeUso" placeholder="Nome do cliente" readonly />
+
+  <input type="number" id="valor" placeholder="Valor abastecido" />
+
+  <button onclick="registrar()">Registrar Abastecimento</button>
+
+  <hr>
+
+  <button onclick="abrirCadastro()">➕ Cadastrar Novo Cliente</button>
+
+</div>
+
+<!-- TELA CADASTRO -->
+<div id="telaCadastro" class="hidden">
+
+  <h3>Cadastro de Cliente</h3>
+
+  <input type="text" id="cadTelefone" placeholder="Telefone" />
+  <input type="text" id="cadNomeCompleto" placeholder="Nome completo" oninput="sugerirNome()" />
+  <input type="text" id="cadNomeUso" placeholder="Nome para uso" />
+
+  <button onclick="salvarCliente()">Salvar Cadastro</button>
+  <button onclick="voltar()">Voltar</button>
+
+</div>
+
+<p id="status"></p>
+
+<script>
+
+// 🔹 BASE DE CLIENTES (simulação)
+let clientes = [
+  { telefone: "11999999999", nomeCompleto: "João Carlos", nomeUso: "João" },
+  { telefone: "11988888888", nomeCompleto: "Maria Souza", nomeUso: "Maria" }
+];
+
+// 🔍 AUTOCOMPLETE (busca qualquer parte do número)
+function buscarSugestoes() {
+  let input = document.getElementById("telefone").value;
+  let div = document.getElementById("sugestoes");
+  div.innerHTML = "";
+
+  if (input.length < 3) return;
+
+  let resultados = clientes
+    .filter(c => c.telefone.includes(input))
+    .slice(0,5);
+
+  resultados.forEach(c => {
+    let item = document.createElement("div");
+    item.className = "suggestion-item";
+    item.innerText = c.nomeUso + " - " + c.telefone;
+
+    item.onclick = () => {
+      document.getElementById("telefone").value = c.telefone;
+      document.getElementById("nomeUso").value = c.nomeUso;
+      div.innerHTML = "";
+    };
+
+    div.appendChild(item);
+  });
+}
+
+// 💾 REGISTRAR ABASTECIMENTO
+function registrar() {
+  let telefone = document.getElementById("telefone").value;
+  let valor = document.getElementById("valor").value;
+
+  if (!telefone || !valor) {
+    document.getElementById("status").innerText = "⚠️ Preencha os campos";
+    return;
+  }
+
+  let agora = new Date();
+
+  console.log({
+    telefone,
+    valor,
+    data: agora.toLocaleDateString(),
+    hora: agora.toLocaleTimeString()
+  });
+
+  document.getElementById("status").innerText = "✅ Registro salvo";
+
+  document.getElementById("telefone").value = "";
+  document.getElementById("nomeUso").value = "";
+  document.getElementById("valor").value = "";
+}
+
+// ➕ ABRIR CADASTRO
+function abrirCadastro() {
+  document.getElementById("telaPrincipal").classList.add("hidden");
+  document.getElementById("telaCadastro").classList.remove("hidden");
+}
+
+// 🔙 VOLTAR
+function voltar() {
+  document.getElementById("telaCadastro").classList.add("hidden");
+  document.getElementById("telaPrincipal").classList.remove("hidden");
+}
+
+// 💡 SUGERIR NOME AUTOMATICAMENTE
+function sugerirNome() {
+  let nomeCompleto = document.getElementById("cadNomeCompleto").value;
+  let primeiroNome = nomeCompleto.split(" ")[0];
+  document.getElementById("cadNomeUso").value = primeiroNome;
+}
+
+// 💾 SALVAR CLIENTE
+function salvarCliente() {
+  let telefone = document.getElementById("cadTelefone").value;
+  let nomeCompleto = document.getElementById("cadNomeCompleto").value;
+  let nomeUso = document.getElementById("cadNomeUso").value;
+
+  if (!telefone || !nomeCompleto || !nomeUso) {
+    document.getElementById("status").innerText = "⚠️ Preencha todos os campos";
+    return;
+  }
+
+  clientes.push({ telefone, nomeCompleto, nomeUso });
+
+  document.getElementById("status").innerText = "✅ Cliente cadastrado";
+
+  voltar();
+
+  // já volta preenchido
+  document.getElementById("telefone").value = telefone;
+  document.getElementById("nomeUso").value = nomeUso;
+}
+
+</script>
+
+</body>
+</html>
